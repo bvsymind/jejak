@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Jejak — Pemutar Timeline</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171a1a'/%3E%3Cpath d='M6 25L13 8L19 24L26 6' stroke='%23c2fa64' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<script async src="https://cdn.tailwindcss.com/3.4.17" onload="tailwind.config={corePlugins:{preflight:false}}"></script>
+<style>
+/* Jejak. Panduan desain unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Aturan dasar juga tersedia lokal saat CDN tidak terjangkau. */
+:root{color-scheme:dark;--ink:#f5f6f3;--second:#bcc2c1;--muted:#9ba3a1;--panel:#171b1c;--line:#ffffff1c;--raised:#292e2f;--lime:#bcf765;--pad:24px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:#101415;color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.flex-1{flex:1 1 0%;min-width:0}.relative{position:relative}.text-center{text-align:center}.w-full{width:100%}
+[hidden]{display:none!important}h1,h2,p,figure{margin:0}h1,h2,strong,b{font-weight:600}p{color:var(--second)}button,select,input,.button{font:inherit;color:inherit;margin:0}button,select,.button{cursor:pointer}button,.button{display:inline-flex;justify-content:center;align-items:center;gap:8px;flex-shrink:0;font-weight:500;border:1px solid transparent;background:transparent;padding:0 16px;height:40px;border-radius:10px;transition:background-color .16s var(--ease),color .16s var(--ease),transform .16s var(--ease)}
+button:hover,.button:hover{background:#ffffff14}button:active,.button:active{transform:scale(.97)}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;flex-shrink:0}
+.primary{background:var(--lime);color:#15220a;font-weight:600}.primary:hover{background:#cffc92}.secondary{background:var(--raised);border-color:var(--line)}.secondary:hover{background:#373d3e}
+.icon{width:40px;padding:0}.small{font-size:12px;color:var(--muted)}.mono{font-family:Consolas,ui-monospace,monospace}
+header{padding:0 var(--pad);background:#131718;height:68px;flex:none;border-bottom:1px solid var(--line);z-index:1}
+.brand{font-weight:600;font-size:24px;letter-spacing:-1px;line-height:1}.brand svg{width:36px;height:36px;color:var(--lime);stroke-width:3.2}
+.sub{color:var(--second);border-left:1px solid #ffffff30;padding:0 0 0 20px;margin-left:20px}
+main{position:relative;overflow:hidden;flex:1;isolation:isolate}#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-4px}#map:active{cursor:grabbing}
+.panel{background:var(--panel);box-shadow:0 4px 20px #0003;border:1px solid #ffffff1a;border-radius:16px}
+aside{position:absolute;top:var(--pad);left:var(--pad);width:312px;max-height:calc(100% - 164px);overflow:auto;scrollbar-width:thin;scrollbar-color:#596160 transparent;animation:enter .42s var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+#upload{padding:16px}.drop{height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 8px;background:#202526;border:1.5px dashed #606a67;border-radius:10px;gap:8px;cursor:pointer;transition:background-color .16s,border-color .16s}
+.drop:hover{background:#262c2d;border-color:var(--lime)}
+.drop strong{font-size:16px;font-weight:500}.drop .button{margin-top:8px;height:36px;padding:0 20px;background:#f2f4ee;color:#191c1b;border-radius:8px;font-weight:600}.drop:hover .button{background:var(--lime)}
+.drop svg{height:36px;width:36px;stroke-width:1.35;color:var(--lime);margin-bottom:4px}.privacy{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0}.privacy svg{width:14px;height:14px}
+.info{padding:20px;border-top:1px solid var(--line)}
+#name{font-size:23px;letter-spacing:-.6px;line-height:1.3;font-weight:500;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kind{color:var(--second);font-size:13px}#kind svg{width:16px;height:16px}
+#period{font-size:13px;color:var(--second);margin-top:4px}
+.stats{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats b{display:block;font-size:20px;font-weight:500;margin-top:2px;line-height:1.3}.stats span{color:var(--muted);font-size:13px}.stats div+div{padding-left:20px;border-left:1px solid var(--line)}
+.legend{border-top:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;color:var(--second);font-size:12px}
+.legend span{display:flex;align-items:center;gap:8px}.legend span:before{content:"";width:22px;border-top:3px solid var(--lime);border-radius:2px}.legend span+span:before{border-top-style:dashed}
+#loaded{padding:12px 16px}#loaded button{width:100%}
+#filters{display:grid;gap:12px;margin-top:16px}.datepair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#year,#gap{padding:0 4px}
+label.field{display:grid;gap:6px;font-size:13px;color:var(--second);min-width:0}select,input[type=date]{min-width:0;background:var(--raised);border:1px solid var(--line);padding:0 8px;border-radius:8px;height:38px;width:100%;color:var(--ink);font-size:13px}
+#rangeError,.error{color:#ffaf9c;font-size:13px}
+#toggle{display:none}.maptools{position:absolute;right:var(--pad);top:var(--pad);display:flex;align-items:end;flex-direction:column;gap:12px}.maptools .panel{border-radius:12px}.maptools button{height:44px}.maptools .icon{width:44px}
+#layers,#follow{padding:0 12px}#layers:hover,.maptools button:hover{background:#303637}.stack{display:grid;overflow:hidden}.stack button{border-radius:0}.stack button+button{border-top-color:var(--line)}
+#follow[aria-pressed=true]{color:var(--lime)}#follow[aria-pressed=true] svg{fill:var(--lime);stroke:var(--lime)}
+.followGroup{display:flex;overflow:hidden}.followGroup button{border-radius:0}
+#tune{border-left-color:var(--line)}#tune[aria-expanded=true]{background:var(--raised);color:var(--lime)}
+#cameraPanel{position:absolute;top:calc(var(--pad) + 116px);right:calc(var(--pad) + 56px);z-index:2;width:min(284px,calc(100% - 84px));padding:16px 20px;max-height:calc(100% - 264px);overflow:auto;animation:enter .2s var(--ease)}
+#cameraPanel h2{font-size:16px;font-weight:500}#cameraClose{width:32px;height:32px;margin-right:-8px}
+#cameraControls{border:0;padding:0;margin:0;min-width:0;display:grid;gap:12px}
+.cameraSlider{display:grid;gap:4px;font-size:13px}.cameraSlider output{color:var(--lime);font-weight:500}
+.cameraSlider input[type=range]{height:24px;background:linear-gradient(to right,var(--lime) var(--progress),#464d4e var(--progress)) center/100% 4px no-repeat;touch-action:pan-y}
+.cameraSlider .small{display:flex;justify-content:space-between;line-height:1.2}
+#resetCamera{font-size:12px;height:28px;padding:0 8px;color:var(--second);margin-right:-8px}
+#cameraDock{margin-top:12px}#cameraPanel p{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+#movieDock{grid-column:1/-1}#output:has(#movieDock:not([hidden])) #movie{height:clamp(108px,calc(88dvh - 568px),196px)}
+#cameraSetting{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer}
+#cameraSetting input,#autoRotate{accent-color:var(--lime);width:16px;height:16px;cursor:pointer}
+#cameraControls:has(#autoRotate:checked){gap:8px}
+#movieDock #cameraControls:has(#autoRotate:checked) .cameraSlider .small{display:none}
+#movieDock #cameraControls:has(#autoRotate:checked) .cameraSlider{gap:0}
+.turnSetting{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding-top:4px}
+#north{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0;width:44px;font-size:13px;font-weight:600;text-shadow:0 1px 4px black}#north svg{width:28px;height:32px;filter:drop-shadow(0 1px 3px #0008)}
+#bar{position:absolute;left:var(--pad);right:var(--pad);bottom:32px;min-height:88px;padding:16px 24px;gap:24px;display:flex;align-items:center}
+.transport{display:flex;align-items:center;gap:4px}.transport svg{width:20px;height:20px}.play{width:48px;height:48px;padding:0;border-radius:50%}.play svg{width:22px;height:22px;fill:currentColor;stroke-width:1.4}
+#clock{min-width:104px;padding-left:20px;border-left:1px solid var(--line)}#clock b{font-weight:500;font-size:20px;line-height:1.1}#date{font-size:12px;color:var(--second);margin-top:4px}
+.track{position:relative;flex:1;min-width:100px;display:grid;gap:8px;--progress:0%}
+#ticks{height:12px;background:repeating-linear-gradient(90deg,#626b6b 0 1px,transparent 1px 8px);mask-image:linear-gradient(to top,#000 48%,transparent 48%),repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 40px)}
+input[type=range]{appearance:none;width:100%;height:6px;background:linear-gradient(90deg,var(--lime) var(--progress),#464d4e var(--progress));border-radius:8px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--lime);border:2px solid #17200f;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px var(--lime)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--lime);border:2px solid #17200f}
+#elapsed{color:var(--ink)}#counter{font-size:13px;color:var(--muted);white-space:nowrap}
+#speed{width:76px;font-weight:500;height:36px;padding-left:12px}.rightbar{display:flex;align-items:center;gap:16px}
+#credit{position:absolute;bottom:6px;right:var(--pad);font-size:11px;color:#fff;text-shadow:0 1px 3px #000;background:#111a;border-radius:4px;padding:2px 8px;text-decoration:none}#credit:hover{text-decoration:underline}
+#scale{position:absolute;bottom:136px;right:var(--pad);color:white;text-shadow:0 1px 3px #000;text-align:center;font-size:12px;border:solid white;border-width:0 2px 2px;padding-bottom:2px;box-shadow:0 1px 1px #0004}
+#notice{position:absolute;top:var(--pad);left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#15191af5;font-size:13px;max-width:70%;z-index:4;text-align:center}
+#veil{position:fixed;inset:8px;z-index:6;display:grid;place-items:center;background:#131917ed;border:2px dashed var(--lime);font-size:24px;border-radius:16px;pointer-events:none}
+dialog{margin:auto;background:var(--panel);color:var(--ink);width:min(440px,calc(100% - 32px));padding:24px;border:1px solid var(--line);border-radius:16px;max-height:92dvh}
+dialog[open]{animation:enter .22s var(--ease)}dialog::backdrop{background:#060a0b99}dialog h2{font-size:21px;letter-spacing:-.4px;font-weight:500}dialog p,dialog label.field,dialog footer{margin-top:16px}dialog p{line-height:1.6}dialog a:not(.button){text-decoration:underline;color:var(--lime)}
+dialog .close{margin-right:-8px}dialog progress{width:100%;height:8px;accent-color:var(--lime);margin:16px 0}dialog footer{display:flex;justify-content:end;gap:12px}#movie{display:block;height:208px;max-width:100%;border-radius:8px;margin:12px auto 0}#exportText{margin:8px 0;font-size:13px}#settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-height:760px) and (min-width:761px){:root{--pad:16px}header{height:56px}.drop{padding:12px 8px;gap:4px}.drop svg{height:28px;width:28px}.info{padding:16px}.stats{margin-top:12px}.legend{padding:12px 16px}#bar{min-height:72px;padding:12px 16px}aside{max-height:calc(100% - 140px)}#scale{bottom:116px}}
+@media(max-width:960px){#clock{padding-left:0;border:0;min-width:88px}#bar{gap:12px;padding:12px 16px}.rightbar{gap:8px}#fullscreen{display:none}}
+@media(max-width:760px){
+ :root{--pad:12px}header{height:56px}.brand{font-size:21px}.brand svg{width:28px;height:28px}.sub,#helpBtn span,#north,#scale,.privacy,.legend{display:none}header button{height:36px;padding:0 12px;font-size:13px}#helpBtn{width:36px;padding:0}header .gap-3{gap:4px}
+ aside{width:calc(100% - 84px);max-height:calc(100% - 172px);border-radius:12px!important}#upload,#loaded{padding:10px}.drop{display:flex;flex-direction:row;justify-content:space-between;padding:8px;gap:4px}.drop svg{display:none}.drop strong{font-size:13px}.drop .button{margin:0;height:32px;padding:0 10px;font-size:12px}.drop .extra{display:none}
+ #loaded button{width:auto;height:32px;font-size:13px}#toggle{display:flex;width:32px;height:32px;position:absolute;right:12px;bottom:10px}
+ .info{padding:10px 12px}#kind{font-size:12px}#kind svg{display:none}#name{font-size:16px;margin-top:2px;margin-right:32px}#period{font-size:12px}aside:not(.expanded) :is(.stats,#period,#filters){display:none}aside.expanded #toggle{top:76px;bottom:auto;transform:rotate(180deg)}aside.expanded .legend{display:flex;padding:12px;flex-wrap:wrap;gap:8px}
+ .maptools{gap:8px}#layers,#follow{width:44px}#layerText,#followText{display:none}.maptools .icon,.maptools button{height:40px}
+ .followGroup{flex-direction:column}#tune{border-left:0;border-top-color:var(--line)}
+ #cameraPanel{top:var(--pad);left:var(--pad);right:auto;width:calc(100% - 84px);padding:12px 16px;max-height:calc(100% - 164px)}
+ main:has(#cameraPanel:not([hidden])) aside{visibility:hidden}
+ #bar{padding:12px;bottom:44px;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;grid-template-areas:"clock transport speed" "track track track"}#clock{grid-area:clock;min-width:0}#clock b{font-size:17px}#date{font-size:11px;white-space:nowrap}.transport{grid-area:transport;gap:0}.transport .icon{width:32px}.play{width:40px;height:40px}.rightbar{grid-area:speed;justify-self:end}
+ #speed{width:64px;height:32px;padding:0 4px}.track{grid-area:track;margin:0 4px 4px}#ticks{height:8px}#counter{display:none}#credit{left:12px;right:12px;text-align:center;line-height:14px}#notice{top:45%;max-width:90%;width:max-content}
+}
+@media(max-height:600px) and (min-width:761px){#cameraPanel{top:var(--pad);right:calc(var(--pad) + 176px);max-height:calc(100% - 140px)}}
+@media(max-width:380px){#bar{padding:8px;gap:4px}.transport .icon{width:26px}.drop{border:none;padding:0}.drop strong{font-size:12px}#credit{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="flex items-center justify-between">
+ <div class="flex items-center">
+  <h1 class="brand flex items-center gap-2"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 27 13 9c2-4 6-3 6 1l-2 15c0 4 4 5 6 1l7-14"/><circle cx="31" cy="7" r="2.6" stroke="none" fill="currentColor"/></svg>Jejak</h1>
+  <span class="sub">Pemutar Timeline</span>
+ </div>
+ <div class="flex items-center gap-3">
+  <button id="helpBtn" aria-label="Panduan"><i data-icon="help"></i><span>Panduan</span></button>
+  <button class="primary" id="exportBtn"><i data-icon="download"></i>Ekspor MP4</button>
+ </div>
+</header>
+<main id="stage">
+ <canvas id="map" tabindex="0" aria-label="Peta perjalanan. Geser untuk menggeser peta, gunakan tombol plus dan minus untuk memperbesar atau memperkecil."></canvas>
+ <aside id="side" class="panel">
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <div id="upload">
+   <button class="drop w-full" id="pick">
+    <i data-icon="file"></i><strong>Tarik Timeline.json<span class="extra"> ke sini</span></strong>
+    <span class="button">Pilih file</span>
+   </button>
+   <p class="small privacy"><i data-icon="lock"></i>File diproses di perangkat ini</p>
+  </div>
+  <div id="loaded" hidden><button id="replace" class="secondary"><i data-icon="folder"></i>Ganti file</button></div>
+  <section class="info">
+   <div id="kind" class="flex items-center gap-2"><i data-icon="route"></i><span id="source">Contoh perjalanan</span></div>
+   <h2 id="name">Sanur – Amed</h2>
+   <p id="period"></p>
+   <div id="filters" hidden>
+    <div class="datepair">
+     <label class="field">Tahun<select id="year"><option value="">Semua tahun</option></select></label>
+     <label class="field" title="Tandai sebagai data terputus jika jeda melebihi batas ini">Jeda lebih dari<select id="gap"><option value="5">5 menit</option><option value="15">15 menit</option><option value="30" selected>30 menit</option><option value="60">1 jam</option><option value="180">3 jam</option></select></label>
+    </div>
+    <div class="datepair"><label class="field">Dari<input id="from" type="date"></label><label class="field">Sampai<input id="to" type="date"></label></div>
+    <div class="flex gap-2"><button class="secondary flex-1" id="apply">Terapkan</button><button id="reset" title="Tampilkan semua tanggal">Semua</button></div>
+    <div id="rangeError" role="alert" hidden></div>
+   </div>
+   <div class="stats">
+    <div title="Jumlah jarak antar titik yang tersambung. Bagian putus tidak dihitung."><span>Jarak terekam</span><b id="distance"></b></div>
+    <div><span>Titik lokasi</span><b id="points"></b></div>
+   </div>
+  </section>
+  <div class="legend"><span>Jalur terekam</span><span>Data terputus</span></div>
+  <button id="toggle" class="icon" aria-label="Detail dan filter" aria-expanded="false"><i data-icon="down"></i></button>
+ </aside>
+ <div class="maptools">
+  <button id="layers" class="panel" aria-label="Pilih peta" title="Ganti lapisan peta"><i data-icon="layers"></i><span id="layerText">Satelit</span></button>
+  <div class="followGroup panel">
+   <button id="follow" aria-pressed="true" aria-label="Ikuti posisi" title="Ikuti posisi selama pemutaran"><i data-icon="follow"></i><span id="followText">Ikuti posisi</span></button>
+   <button id="tune" class="icon" aria-controls="cameraPanel" aria-expanded="false" aria-label="Pengaturan kamera" title="Pengaturan kamera"><i data-icon="sliders"></i></button>
+  </div>
+  <div class="stack panel"><button id="plus" class="icon" title="Perbesar" aria-label="Perbesar"><i data-icon="plus"></i></button><button id="minus" class="icon" title="Perkecil" aria-label="Perkecil"><i data-icon="minus"></i></button></div>
+  <button id="fit" class="icon panel" title="Tampilkan seluruh rute" aria-label="Tampilkan seluruh rute"><i data-icon="fit"></i></button>
+  <div id="north">N<svg viewBox="0 0 28 32" aria-hidden="true" stroke="none"><path fill="white" stroke="none" d="M14 0 2 30 14 23Z"/><path fill="#adb6b5" stroke="none" d="M14 0 26 30 14 23Z"/></svg></div>
+ </div>
+ <section id="cameraPanel" class="panel" aria-labelledby="cameraHeading" hidden>
+  <div class="flex items-center justify-between"><h2 id="cameraHeading">Kamera otomatis</h2><button class="icon" id="cameraClose" aria-label="Tutup pengaturan kamera"><i data-icon="close"></i></button></div>
+  <div id="cameraDock">
+   <fieldset id="cameraControls" aria-label="Gerakan kamera">
+    <label class="turnSetting"><input type="checkbox" id="autoRotate">Putar peta mengikuti arah perjalanan</label>
+    <div class="cameraSlider">
+     <div class="flex items-center justify-between"><label for="followZoom">Zoom kamera</label><output id="zoomValue" for="followZoom">1×</output></div>
+     <input type="range" id="followZoom" min="0.5" max="3" step="0.1" value="1">
+     <div class="small"><span>Lebar</span><span>Dekat</span></div>
+    </div>
+    <div class="cameraSlider">
+     <div class="flex items-center justify-between"><label for="transitionSpeed">Kecepatan transisi zoom</label><output id="transitionValue" for="transitionSpeed">1×</output></div>
+     <input type="range" id="transitionSpeed" min="0.5" max="2" step="0.1" value="1">
+     <div class="small"><span>Lambat</span><span>Cepat</span></div>
+    </div>
+    <div class="cameraSlider" id="rotationControl" hidden>
+     <div class="flex items-center justify-between"><label for="rotationSpeed">Kecepatan rotasi</label><output id="rotationValue" for="rotationSpeed">1×</output></div>
+     <input type="range" id="rotationSpeed" min="0.5" max="2" step="0.1" value="1">
+     <div class="small"><span>Lambat</span><span>Cepat</span></div>
+    </div>
+    <div class="flex items-center justify-between"><span class="small">Pemutar dan MP4</span><button type="button" id="resetCamera">Atur ulang</button></div>
+   </fieldset>
+  </div>
+  <p class="small">Kecepatan kamera tidak mengubah durasi perjalanan.</p>
+ </section>
+ <div id="scale"></div>
+ <section class="panel" id="bar" aria-label="Pemutar perjalanan">
+  <div class="transport">
+   <button class="icon" id="prev" title="Ke awal" aria-label="Ke awal"><i data-icon="prev"></i></button>
+   <button class="primary play" id="play" title="Putar (Spasi)" aria-label="Putar"><i data-icon="play"></i></button>
+   <button class="icon" id="next" title="Ke akhir" aria-label="Ke akhir"><i data-icon="next"></i></button>
+  </div>
+  <div id="clock"><b id="hour"></b><div id="date"></div></div>
+  <div class="track" id="track"><div id="ticks"></div><input aria-label="Posisi pemutaran" type="range" id="seek" min="0" max="10000" step="1"></div>
+  <div id="counter" class="mono"><span id="elapsed"></span> / <span id="total"></span></div>
+  <div class="rightbar"><select id="speed" aria-label="Kecepatan pemutaran"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+  <button id="fullscreen" class="icon" title="Layar penuh" aria-label="Layar penuh"><i data-icon="expand"></i></button></div>
+ </section>
+ <a id="credit" href="https://cloudless.eox.at/" rel="noopener noreferrer" target="_blank">EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 · CC BY 4.0</a>
+ <div id="notice" role="status" hidden></div>
+</main>
+<div id="veil" hidden>Lepaskan file Timeline.json</div>
+<dialog id="help">
+ <div class="flex items-center justify-between"><h2>Panduan Jejak</h2><button class="icon close" aria-label="Tutup"><i data-icon="close"></i></button></div>
+ <p>Tarik ekspor JSON Google Maps Timeline ke halaman ini atau klik <b>Pilih file</b>. Sebelum impor, peta menampilkan simulasi perjalanan di Bali.</p>
+ <p>Pilih <b>Tahun</b> untuk langsung menampilkan perjalanan pada tahun itu. Untuk rentang yang lebih pendek, ubah tanggal lalu tekan <b>Terapkan</b>. Pilih <b>Semua tahun</b> untuk rentang lintas tahun. Di ponsel, buka panah detail untuk melihat filter.</p>
+ <p>Spasi memutar atau menjeda, dan panah kiri atau kanan menggeser waktu. Video MP4 hanya memuat perjalanan dalam rentang yang diterapkan.</p>
+ <p>Garis hijau muncul setelah penanda melewati jalur. Garis putus-putus menghubungkan titik yang kehilangan rekaman, termasuk jeda panjang dan lompatan lokasi. Jarak terekam adalah perkiraan tanpa bagian terputus.</p>
+ <p><b>Ikuti posisi</b> menggerakkan kamera dan menyesuaikan zoom saat perjalanan diputar. Geser atau perbesar peta untuk mengendalikan kamera sendiri. Tekan <b>Ikuti posisi</b> untuk kembali mengikuti penanda.</p>
+ <p>Buka pengaturan di samping <b>Ikuti posisi</b>. Zoom 1× memakai jarak otomatis. Naikkan nilainya untuk mendekat. <b>Kecepatan transisi zoom</b> mengatur seberapa cepat kamera mendekat dan menjauh. <b>Kecepatan rotasi</b> mengatur seberapa cepat kamera berbelok.</p>
+ <p>Aktifkan <b>Putar peta mengikuti arah perjalanan</b> untuk mengarahkan perjalanan ke atas layar. Arah kamera berubah bertahap saat berbelok. Di awal dan akhir, utara kembali di atas. Pengaturan ini juga tersedia dalam ekspor MP4 saat kamera otomatis aktif.</p>
+ <p>Pemutaran mengikuti jarak dan mempersingkat jeda. Matikan kamera otomatis saat mengekspor agar bingkai peta tetap diam.</p>
+ <p>JSON dibaca lokal. Mode satelit meminta gambar wilayah peta dari EOX. Pilih mode kisi sebelum impor untuk menghindari permintaan citra rute.</p>
+ <p class="small"><a href="https://cloudless.eox.at/" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Tampilan citra diredupkan.</p>
+</dialog>
+<dialog id="output">
+ <div class="flex items-center justify-between"><h2>Ekspor MP4</h2><button class="icon close" aria-label="Tutup"><i data-icon="close"></i></button></div>
+ <p id="exportText"></p>
+ <canvas id="movie" width="720" height="1280"></canvas>
+ <div id="settings"><label class="field">Resolusi vertikal<select id="resolution"><option value="720">720 × 1280</option><option value="1080">1080 × 1920</option></select></label>
+ <label class="field">Durasi video<select id="duration"><option value="10">10 detik</option><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">1 menit</option><option value="120">2 menit</option></select></label>
+ <label id="cameraSetting"><input type="checkbox" id="movieFollow" checked>Ikuti posisi dengan zoom otomatis</label>
+ <div id="movieDock"></div></div>
+ <p id="status" role="status" class="small"></p><progress max="1" value="0" id="progress" hidden></progress>
+ <footer><button id="cancel" class="secondary">Batal</button><button class="primary" id="encode"><i data-icon="video"></i>Buat video</button><a id="save" class="primary button" hidden>Unduh MP4</a></footer>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icons={
+ sliders:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+ follow:'<path d="M21 3 3 10.3l7.6 3.1L14 21z"/>',
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5C12.5 12.2 12 12.5 12 14m0 3h.01"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M12 18v-7m-3 3 3-3 3 3"/>',
+ folder:'<path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h7q2 0 2 2v2H6l-3 8q0 1 2 1h14l3-9"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ layers:'<path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/>',
+ route:'<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9.5"/>',
+ plus:'<path d="M4 12h16M12 4v16"/>',minus:'<path d="M4 12h16"/>',
+ fit:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+ prev:'<path d="M5 5v14M19 5 8.5 12 19 19Z" fill="currentColor"/>',next:'<path d="M19 5v14M5 5l10.5 7L5 19Z" fill="currentColor"/>',
+ play:'<path d="M6 4q0-1.25 1.5-.5l13 7.5q1.5 1 0 2l-13 7.5Q6 21.25 6 20Z"/>',
+ pause:'<rect x="5.5" y="4" width="4" height="16" rx="1"/><rect x="14.5" y="4" width="4" height="16" rx="1"/>',
+ expand:'<path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/>',down:'<path d="m6 9 6 6 6-6"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>'
+};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
+// Pembacaan dilakukan di worker agar berkas besar tidak menghentikan antarmuka.
+function parser(){
+ self.onmessage=async ({data:file})=>{
+  try{
+   const doc=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+   const segments=Array.isArray(doc)?doc:doc.semanticSegments||doc.timelineObjects||[];
+   const points=[];
+   function add(pos,stamp,offset){
+    if(!pos||stamp==null)return;
+    pos=pos.latLng??pos.LatLng??pos.point??pos;
+    let lat,lon;
+    if(typeof pos==='string'){
+     const pair=pos.replace(/^geo:/i,'').match(/[-+]?\d+(?:\.\d+)?/g);
+     if(!pair||pair.length<2)return;
+     lat=+pair[0];lon=+pair[1];
+    }else{
+     lat=+(pos.latitude??pos.lat??(pos.latitudeE7??pos.latE7)/1e7);
+     lon=+(pos.longitude??pos.lng??pos.lon??(pos.longitudeE7??pos.lngE7)/1e7);
+    }
+    const t=/^\d+$/.test(stamp)?+stamp:Date.parse(stamp);
+    if(!Number.isFinite(t)||Math.abs(t)>8.63e15||!(Math.abs(lat)<=90&&Math.abs(lon)<=180))return;
+    const z=String(stamp).match(/([+-])(\d\d):?(\d\d)$/);
+    const tz=z?(+z[2]*60 + +z[3])*(z[1]=='-'?-1:1):Number(offset)||0;
+    if(!Number.isFinite(tz)||Math.abs(tz)>1440)return;
+    points.push({lat,lon,t,tz,day:new Date(t+tz*60000).toISOString().slice(0,10)});
+   }
+   for(const s of segments){
+    if(!s)continue;
+    if(Array.isArray(s.timelinePath))for(const p of s.timelinePath){
+     const time=p.time??p.timestamp??(Date.parse(s.startTime)+(Number(p.durationMinutesOffsetFromStartTime)||0)*60000);
+     add(p.point??p,time,s.startTimeTimezoneUtcOffsetMinutes);
+    }
+    else if(s.time||s.timestamp||s.timestampMs)add(s,s.time??s.timestamp??s.timestampMs);
+   }
+   let source='Timeline';
+   if(points.length<2){
+    points.length=0;source='Lokasi';
+    for(const item of doc.locations??doc.rawSignals??[]){
+     const p=item.position||item;
+     add(p,p.timestamp??p.timestampMs??item.timestamp);
+    }
+   }
+   if(points.length<2){
+    points.length=0;source='Aktivitas';
+    for(const s of segments){
+     const a=s.activity??s.activitySegment,v=s.visit??s.placeVisit;
+     if(a){
+      add(a.start??a.startLocation,s.startTime??a.duration?.startTimestamp??a.duration?.startTimestampMs);
+      add(a.end??a.endLocation,s.endTime??a.duration?.endTimestamp??a.duration?.endTimestampMs);
+     }else if(v)add(v.topCandidate?.placeLocation??v.location,s.startTime??v.duration?.startTimestamp??v.duration?.startTimestampMs);
+    }
+   }
+   points.sort((a,b)=>a.t-b.t);
+   const clean=points.filter((p,i)=>!i||p.t!==points[i-1].t||p.lat!==points[i-1].lat||p.lon!==points[i-1].lon);
+   if(clean.length<2)throw Error('Diperlukan setidaknya dua titik lokasi dengan waktu yang valid.');
+   self.postMessage({points:clean,source});
+  }catch(e){self.postMessage({error:e instanceof SyntaxError?'JSON tidak valid. Pilih file ekspor Timeline asli.':e.message||'Gagal membaca file.'})}
+ };
+}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),mix=(a,b,k)=>a+(b-a)*k;
+const rad=Math.PI/180,green='#bcf765';
+function project(lat,lon){
+ return {x:(180+lon)/360,y:(1-Math.asinh(Math.tan(clamp(lat,-85.051,85.051)*rad))/Math.PI)/2};
+}
+function meters(a,b){
+ const h=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+ return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function makeRoute(rows,minutes){
+ const points=[];let d=0,w=0,gaps=0,xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const r of rows){
+  let {x,y}=project(r.lat,r.lon),gap=false;
+  const prev=points.at(-1);
+  if(prev){
+   x+=Math.round(prev.x-x);
+   const len=meters(r,prev),dt=(r.t-prev.t)/1000;
+   gap=!!r.break||dt>minutes*60||(len>500&&len>dt*100);
+   if(gap)gaps++;else d+=len;
+   // Bobot jarak membatasi waktu tunggu saat diam dan saat rekaman hilang.
+   w+=gap?Math.max(3,len*.55):Math.max(len,2);
+  }
+  xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+  points.push({...r,x,y,gap,d,w});
+ }
+ return {points,d,w,gaps,xmin,xmax,ymin,ymax};
+}
+function locate(route,f){
+ const pts=route.points,target=route.w*f;
+ let l=1,h=pts.length-1;
+ while(l<h){let m=(l+h)>>1;if(pts[m].w<target)l=m+1;else h=m}
+ const a=pts[l-1],b=pts[l],s=clamp((target-a.w)/(b.w-a.w),0,1);
+ return {i:l,x:mix(a.x,b.x,s),y:mix(a.y,b.y,s),d:mix(a.d,b.d,s),t:mix(a.t,b.t,s),tz:s<1?a.tz:b.tz,gap:b.gap&&s>0&&s<1};
+}
+// Simulasi untuk mencoba kontrol tanpa menyertakan data pengguna.
+function demo(){
+ const path=[[115.261,-8.705],[115.258,-8.692],[115.262,-8.676],[115.259,-8.659],[115.265,-8.651],[115.282,-8.646],[115.286,-8.637],[115.294,-8.636],[115.307,-8.626],[115.305,-8.617],[115.318,-8.611],[115.324,-8.596],[115.317,-8.587],[115.324,-8.572],[115.323,-8.551],[115.331,-8.544],[115.345,-8.545],[115.353,-8.535],[115.366,-8.535],[115.379,-8.528],[115.396,-8.532],[115.405,-8.538],[115.416,-8.535],[115.428,-8.518],[115.429,-8.502],[115.437,-8.491],[115.44,-8.466],[115.445,-8.458],[115.443,-8.447],[115.452,-8.434],[115.449,-8.416],[115.456,-8.411],[115.458,-8.401],[115.472,-8.396],[115.486,-8.403],[115.498,-8.398],[115.511,-8.404],[115.521,-8.398],[115.558,-8.403],[115.574,-8.406],[115.584,-8.398],[115.585,-8.378],[115.594,-8.369],[115.591,-8.348],[115.6,-8.342],[115.606,-8.323],[115.615,-8.315],[115.63,-8.319],[115.642,-8.331],[115.658,-8.336]];
+ return path.map(([lon,lat],i)=>({lat,lon,t:Date.UTC(2025,6,12,0,15)+i*180000+(i>=38?2400000:0),tz:480,break:i===38}));
+}
+const fmt=new Intl.NumberFormat('id-ID'),km=v=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(v/1000)+' km';
+const dateFmt=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const local=p=>new Date(p.t+p.tz*60000),day=p=>dateFmt.format(local(p)),time=p=>local(p).toISOString().slice(11,16);
+const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+let isDemo=true,rows=demo(),route=makeRoute(rows,30),fraction=.48,playing=false,seconds=30,satellite=true,view=null,busy=false;
+let toastId;
+function toast(msg,delay=4600){
+ clearTimeout(toastId);$('notice').textContent=msg;$('notice').hidden=false;
+ if(delay)toastId=setTimeout(()=>$('notice').hidden=true,delay);
+}
+function summary(){
+ const a=route.points[0],b=route.points.at(-1);
+ $('distance').textContent=km(route.d);$('points').textContent=fmt.format(route.points.length);
+ $('period').textContent=day(a)===day(b)?day(a)+' · '+time(a)+' – '+time(b):day(a)+' – '+day(b);
+ $('period').title=fmt.format(route.gaps)+' bagian terputus';
+ $('total').textContent=mmss(seconds);
+}
+function fitView(w,h,video=false){
+ const mobile=w<=760&&!video;
+ const left=video?w*.12:mobile?w*.13:Math.min(412,Math.max(376,w*.32)),right=video?w*.12:mobile?w*.15:Math.min(156,w*.14);
+ const top=video?h*.21:mobile?Math.min(196,h*.34):Math.min(96,h*.16),bottom=video?h*.21:mobile?Math.min(208,h*.35):Math.min(196,h*.31);
+ const scale=Math.min(256*2**17,Math.max(32,w-left-right)/Math.max(route.xmax-route.xmin,1e-9),Math.max(32,h-top-bottom)/Math.max(route.ymax-route.ymin,1e-9));
+ return {w,h,scale,angle:0,cos:1,sin:0,cx:(route.xmin+route.xmax)/2+(right-left)/2/scale,cy:(route.ymin+route.ymax)/2+(bottom-top)/2/scale,
+  ax:(left-right)/2,ay:(top-bottom)/2,usableW:Math.max(32,w-left-right),usableH:Math.max(32,h-top-bottom)};
+}
+const X=(v,p)=>v.w/2+v.scale*((p.x-v.cx)*v.cos-(p.y-v.cy)*v.sin);
+const Y=(v,p)=>v.h/2+v.scale*((p.x-v.cx)*v.sin+(p.y-v.cy)*v.cos);
+const tau=2*Math.PI;
+const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Letakkan penanda di koordinat layar yang sama selama kamera berputar.
+function anchored(v,scale,angle,p,x,y){
+ const cos=Math.cos(angle),sin=Math.sin(angle);
+ return {...v,scale,angle,cos,sin,cx:p.x-(x*cos+y*sin)/scale,cy:p.y-(y*cos-x*sin)/scale};
+}
+// Posisi kamera hanya bergantung pada kemajuan rute, bukan laju bingkai.
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function blendView(a,b,t,p,angle){
+ // Interpolasi transformasi layar dalam skala logaritmik.
+ const scale=a.scale*(b.scale/a.scale)**t;
+ const k=Math.abs(a.scale-b.scale)<a.scale*1e-6?t:(scale-a.scale)/(b.scale-a.scale);
+ return anchored(b,scale,angle,p,mix(X(a,p),X(b,p),k)-b.w/2,mix(Y(a,p),Y(b,p),k)-b.h/2);
+}
+const cameraPrefs={zoom:1,zoomRate:1,rotationRate:1,rotate:false};
+function planCamera(home,{zoom,zoomRate,rotationRate,rotate}=cameraPrefs){
+ const N=600,pts=Array.from({length:N+1},(_,i)=>locate(route,i/N));
+ // Jendela perataan yang lebih panjang membuat kamera merespons lebih perlahan.
+ const panRadius=Math.round(18/(zoomRate*Math.sqrt(Math.max(1,zoom))));
+ const zoomRadius=Math.round(30/zoomRate),intro=.105/zoomRate;
+ function average(i,r,fn){
+  let sum=0,total=0;
+  for(let j=-r;j<=r;j++){
+   const weight=(1-(j/r)**2)**2;
+   sum+=fn(clamp(i+j,0,N))*weight;total+=weight;
+  }
+  return sum/total;
+ }
+ // Ratakan tikungan dan lihat sedikit ke depan. Ukur bentang di sekitar penanda
+ // agar kamera menjauh sebelum perpindahan panjang, termasuk segmen terputus.
+ function smoothPath(radius){
+  return pts.map((_,i)=>({
+   x:average(i+2,radius,j=>pts[j].x),y:average(i+2,radius,j=>pts[j].y)
+  }));
+ }
+ const centers=smoothPath(panRadius);
+ // Gunakan arah lokal, bukan selisih sudut mentah yang bisa melompat di ±180°.
+ // Simpan sudut berkelanjutan agar hasil saat menggeser waktu sama dengan video.
+ let angles;
+ if(rotate){
+  // Hitung arah dari jejak asli agar pengaturan zoom tidak mengubah rotasi.
+  const bearingRadius=Math.round(18/Math.sqrt(rotationRate));
+  const bearings=bearingRadius===panRadius?centers:smoothPath(bearingRadius);
+  const radius=Math.round(24/Math.sqrt(rotationRate)),turns=[];
+  const step=.05*rotationRate;
+  let heading=null;
+  for(let i=0;i<=N;i++){
+   const a=bearings[Math.max(0,i-10)],b=bearings[Math.min(N,i+10)];
+   const dx=b.x-a.x,dy=b.y-a.y;
+   if(Math.hypot(dx,dy)>1e-10){
+    const next=Math.atan2(-dx,-dy);
+    if(heading===null){
+     heading=next;turns.fill(heading);
+    }else{
+     heading+=clamp(shortest(next-heading),-step,step);
+    }
+   }
+   turns.push(heading??0);
+  }
+  angles=turns.map((_,i)=>average(i,radius,j=>turns[j]));
+ }
+ const span=Math.max(route.xmax-route.xmin,route.ymax-route.ymin);
+ const maxScale=span?home.scale*5.5:home.scale;
+ const logs=centers.map((c,i)=>{
+  let sx=0,sy=0;
+  for(let j=Math.max(0,i-44);j<=Math.min(N,i+44);j++){
+   sx=Math.max(sx,Math.abs(pts[j].x-c.x));
+   sy=Math.max(sy,Math.abs(pts[j].y-c.y));
+  }
+  return Math.log(Math.min(maxScale,home.usableW*.36/Math.max(1e-12,sx),home.usableH*.36/Math.max(1e-12,sy)));
+ });
+ const keys=centers.map((c,i)=>({x:c.x,y:c.y,z:average(i,zoomRadius,j=>logs[j])}));
+ // Jaga penanda di dalam area tampilan saat zoom dekat dan kamera tertinggal.
+ function limitOffset(delta,extent){
+  const distance=Math.abs(delta)/extent;
+  if(distance<=.2)return delta;
+  return Math.sign(delta)*extent*(.2+.14*Math.tanh((distance-.2)/.14));
+ }
+ return f=>{
+  const index=clamp(f,0,1)*N,i=Math.min(N-1,Math.floor(index)),a=keys[i],b=keys[i+1],k=index-i;
+  const scale=span?Math.min(256*2**18,Math.exp(mix(a.z,b.z,k))*zoom):home.scale;
+  const pos=locate(route,f);
+  const ease=smooth(Math.min(f,1-f)/intro);
+  let angle=0;
+  if(angles){
+   const turn=mix(angles[i],angles[i+1],k);
+   const north=tau*Math.round(angles[f<.5?0:N]/tau);
+   angle=mix(north,turn,smooth(Math.min(f,1-f)*rotationRate/.12));
+  }
+  const dx=(mix(a.x,b.x,k)-pos.x)*scale,dy=(mix(a.y,b.y,k)-pos.y)*scale;
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  const x=home.ax-limitOffset(dx*cos-dy*sin,home.usableW);
+  const y=home.ay-limitOffset(dx*sin+dy*cos,home.usableH);
+  const target=anchored(home,scale,angle,pos,x,y);
+  return ease===1?target:blendView(home,target,ease,pos,angle);
+ };
+}
+function surface(w,h,ratio=1){
+ const c=document.createElement('canvas');c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
+ const g=c.getContext('2d');g.scale(ratio,ratio);return g;
+}
+// Latar peta Web Mercator. Gunakan hanya citra dengan CORS agar kanvas bisa diekspor.
+const cache=new Map();
+function tile(z,x,y){
+ const key=z+'/'+y+'/'+x;
+ let item=cache.get(key);
+ if(item&&(!item.fail||Date.now()-item.fail<20000)){
+  cache.delete(key);cache.set(key,item);return item;
+ }
+ const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+ item={img,ok:false};
+ item.ready=new Promise(resolve=>{
+  const timeout=setTimeout(()=>done(false),14000);
+  function done(ok){
+   clearTimeout(timeout);img.onload=img.onerror=null;
+   item.ok=ok;if(!ok)item.fail=Date.now();resolve(ok);
+   if((!playing||!tracking)&&!$('output').open)queueMap();
+  }
+  img.onload=()=>done(true);img.onerror=()=>done(false);
+  img.src='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/'+key+'.jpg';
+ });
+ cache.set(key,item);
+ if(cache.size>240)cache.delete(cache.keys().next().value);
+ return item;
+}
+const level=v=>clamp(Math.round(Math.log2(v.scale/256)),0,14);
+// Hitung batas persegi yang menutupi keempat sudut layar setelah rotasi.
+function mapBounds(v){
+ const c=Math.abs(v.cos),s=Math.abs(v.sin);
+ const padX=(v.w*c+v.h*s-v.w)/2+2,padY=(v.h*c+v.w*s-v.h)/2+2;
+ return {left:-padX,top:-padY,right:v.w+padX,bottom:v.h+padY};
+}
+function tiles(v,z=level(v),get=tile){
+ const n=2**z,size=v.scale/n;
+ const ox=v.w/2-v.cx*v.scale,oy=v.h/2-v.cy*v.scale,out=[];
+ const {left,top,right,bottom}=mapBounds(v);
+ for(let i=Math.floor((left-ox)/size);i<Math.ceil((right-ox)/size);i++)
+  for(let j=Math.max(0,Math.floor((top-oy)/size));j<Math.min(n,Math.ceil((bottom-oy)/size));j++){
+   const u=ox+(i+.5)*size-v.w/2,t=oy+(j+.5)*size-v.h/2;
+   const half=size*(Math.abs(v.cos)+Math.abs(v.sin))/2+2;
+   if(Math.abs(u*v.cos-t*v.sin)>v.w/2+half||Math.abs(u*v.sin+t*v.cos)>v.h/2+half)continue;
+   const col=(i%n+n)%n;
+   out.push({x:ox+i*size,y:oy+j*size,size,item:get(z,col,j),z,col,row:j});
+  }
+ return out;
+}
+function base(g,v,images){
+ g.fillStyle='#1f2b30';g.fillRect(0,0,v.w,v.h);
+ const {left,top,right,bottom}=mapBounds(v);
+ g.save();g.translate(v.w/2,v.h/2);g.rotate(v.angle);g.translate(-v.w/2,-v.h/2);
+ const grid=v.scale/2**Math.round(Math.log2((v.gridScale||v.scale)/76));
+ g.beginPath();
+ for(let x=left+(v.w/2-v.cx*v.scale-left)%grid;x<right;x+=grid){g.moveTo(x,top);g.lineTo(x,bottom)}
+ for(let y=top+(v.h/2-v.cy*v.scale-top)%grid;y<bottom;y+=grid){g.moveTo(left,y);g.lineTo(right,y)}
+ g.strokeStyle='#95b2b92b';g.lineWidth=1;g.stroke();
+ for(const {item,x,y,size,z,col,row} of images){
+  if(item?.ok){g.drawImage(item.img,x-.6,y-.6,size+1.2,size+1.2);continue}
+  // Selama citra rinci dimuat, pertahankan citra yang lebih luas pada lokasi yang sama.
+  for(let depth=1;depth<=z;depth++){
+   const n=2**depth,parent=cache.get((z-depth)+'/'+Math.floor(row/n)+'/'+Math.floor(col/n));
+   if(!parent?.ok)continue;
+   const width=parent.img.naturalWidth/n;
+   g.drawImage(parent.img,(col%n)*width,(row%n)*width,width,width,x-.6,y-.6,size+1.2,size+1.2);break;
+  }
+ }
+ g.restore();
+ if(images.length){g.fillStyle='rgba(7,18,23,.28)';g.fillRect(0,0,v.w,v.h)}
+}
+function trail(g,v,p,unit){
+ if(p.i===1&&p.x===route.points[0].x&&p.y===route.points[0].y)return;
+ const pts=route.points;
+ g.lineCap='round';g.lineJoin='round';
+ for(const dashed of [false,true]){
+  g.beginPath();let run=false,any=false;
+  for(let i=1;i<=p.i;i++){
+   if(pts[i].gap!==dashed){run=false;continue}
+   const a=pts[i-1],b=i===p.i?p:pts[i];
+   const x=X(v,b),y=Y(v,b);
+   if(!run)g.moveTo(X(v,a),Y(v,a));
+   g.lineTo(x,y);run=true;any=true;
+  }
+  if(!any)continue;
+  g.setLineDash(dashed?[6*unit,8*unit]:[]);
+  g.strokeStyle='#081409ad';g.lineWidth=6.6*unit;g.stroke();
+  g.strokeStyle=green;g.lineWidth=4.4*unit;g.stroke();
+ }
+ g.setLineDash([]);
+}
+function drawLabel(g,text,x,y,size=13,align='center',color='#f7f9f7'){
+ g.save();g.font='500 '+size+'px "Segoe UI",sans-serif';g.textAlign=align;g.textBaseline='middle';
+ g.lineJoin='round';g.strokeStyle='#101b1b88';g.lineWidth=size*.23;g.strokeText(text,x,y);
+ g.fillStyle=color;g.fillText(text,x,y);g.restore();
+}
+function towns(g,v){
+ if(!isDemo||v.w<700)return;
+ for(const [name,lat,lon,big] of [['Denpasar',-8.65,115.206,1],['Ubud',-8.506,115.262,1],['Bangli',-8.455,115.354],['Gunung Agung',-8.343,115.508,1],['Padangbai',-8.532,115.509],['Amlapura',-8.447,115.611],['Nusa Penida',-8.734,115.55,1],['Kuta',-8.723,115.174],['Singaraja',-8.112,115.089,1],['Nusa Lembongan',-8.679,115.451]]){
+  const p=project(lat,lon),x=X(v,p),y=Y(v,p);
+  if(y>16&&y<v.h-24&&(v.scale>280000||big))drawLabel(g,name,x,y,big?16:13,'center',big?'#ffffff':'#eceeeedb');
+ }
+}
+function dot(g,x,y,r,fill,stroke,width){
+ g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=fill;g.fill();
+ if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
+}
+function pin(g,v,p,title,end,u){
+ const x=X(v,p),y=Y(v,p);
+ if(x<-10*u||x>v.w+10*u||y<-10*u||y>v.h+10*u)return;
+ dot(g,x,y,8*u,'#141c1b','#fff',2.5*u);dot(g,x,y,3*u,end?'white':green);
+ if(!title)return;
+ g.save();g.font='600 '+14*u+'px "Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const w=g.measureText(title).width+24*u,h=32*u,tx=clamp(x,w/2+6,v.w-w/2-6),ty=y+(end?-1:1)*34*u;
+ g.beginPath();g.roundRect(tx-w/2,ty-h/2,w,h,8*u);g.fillStyle='#141919f5';g.fill();
+ g.strokeStyle='#ffffff4d';g.lineWidth=u;g.stroke();g.fillStyle='#fff';g.fillText(title,tx,ty);g.restore();
+}
+function marker(g,v,p,u){
+ let a=route.points[p.i-1],b=route.points[p.i];
+ const x=X(v,p),y=Y(v,p);
+ g.save();g.translate(x,y);g.scale(u,u);
+ dot(g,0,0,23,'#fff3');dot(g,0,0,15,p.gap?'#eff2ed':green,'white',2.5);
+ g.rotate(Math.atan2(b.y-a.y,b.x-a.x)+v.angle);g.fillStyle='#172017';
+ g.beginPath();g.moveTo(9,0);g.lineTo(-6.5,-6.5);g.lineTo(-3.5,0);g.lineTo(-6.5,6.5);g.closePath();g.fill();g.restore();
+}
+function foreground(g,v,p,u,video,f,hasMap){
+ trail(g,v,p,u);
+ const show=(route.ymax-route.ymin)*v.scale>90*u||(route.xmax-route.xmin)*v.scale>145*u;
+ pin(g,v,route.points[0],show?(isDemo?'Sanur':'Awal'):'',false,u);
+ pin(g,v,route.points.at(-1),show?(isDemo?'Amed':'Akhir'):'',true,u);
+ marker(g,v,p,u);
+ if(video)caption(g,v,p,f,hasMap);
+ return p;
+}
+// Kamera bergerak memproyeksikan ulang peta dan garis pada setiap bingkai.
+function movingFrame(g,v,f,video,images){
+ const p=locate(route,f),u=video?v.w/480:v.w<=760?.8:1;
+ base(g,v,images);if(!video)towns(g,v);
+ return foreground(g,v,p,u,video,f,images.length>0);
+}
+// Simpan hanya latar saat kamera diam. Jejak selalu berakhir di posisi pemutar.
+function scene(v,ratio,video,images){
+ const bg=surface(v.w,v.h,ratio),u=video?v.w/480:v.w<=760?.8:1;
+ base(bg,v,images);if(!video)towns(bg,v);
+ return function render(g,f){
+  const p=locate(route,f);
+  g.drawImage(bg.canvas,0,0,v.w,v.h);
+  return foreground(g,v,p,u,video,f,images.length>0);
+ };
+}
+let draw=null,raf=0,ratio=1,lastFail=false;
+let follow=true,tracking=false,camera=null,home=null,transition=null,prefetchAt=0;
+const map=$('map'),ctx=map.getContext('2d',{alpha:false});
+function queueMap(){
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;redraw()});
+}
+function redraw(){
+ if(tracking){frame();return}
+ const images=satellite?tiles(view):[];
+ checkImages(images);
+ draw=scene(view,ratio,false,images);frame();
+}
+function checkImages(images){
+ const bad=images.some(o=>o.item.fail);
+ if(bad&&!lastFail)toast('Sebagian citra tidak tersedia. Area kosong memakai kisi.');
+ lastFail=bad;
+}
+function updateScale(){
+ $('north').querySelector('svg').style.transform='rotate('+view.angle+'rad)';
+ const mpp=40075017/Math.cosh(2*Math.PI*(view.cy-.5))/view.scale;
+ let len=10**Math.floor(Math.log10(100*mpp));if(len*5<100*mpp)len*=5;else if(len*2<100*mpp)len*=2;
+ $('scale').style.width=len/mpp+'px';$('scale').textContent=len>=1000?fmt.format(len/1000)+' km':fmt.format(len)+' m';
+}
+function fit(){
+ const w=map.clientWidth,h=map.clientHeight;if(!w||!h)return;
+ ratio=Math.min(2,devicePixelRatio||1);map.width=Math.round(w*ratio);map.height=Math.round(h*ratio);ctx.scale(ratio,ratio);
+ home=fitView(w,h);camera=planCamera(home);view={...home};transition=null;redraw();
+}
+function frame(){
+ let p;
+ if(tracking){
+  const now=performance.now(),target=camera(fraction);
+  view=target;
+  if(transition){
+   const elapsed=(now-transition.start)/850;
+   const k=transition.zoom===false?1:smooth(elapsed*cameraPrefs.zoomRate);
+   const turn=transition.rotation===false?1:smooth(elapsed*cameraPrefs.rotationRate);
+   const from=transition.from;
+   transition.turnOffset??=tau*Math.round((from.angle-target.angle)/tau);
+   const angle=mix(from.angle,target.angle+transition.turnOffset,turn);
+   view=blendView(from,target,k,locate(route,fraction),angle);
+   if(k>=1&&turn>=1)transition=null;else if(!playing)queueMap();
+  }
+  view.gridScale=home.scale;
+  const images=satellite?tiles(view):[];
+  if(satellite&&playing&&now>=prefetchAt){
+   prefetchAt=now+250;
+   tiles(camera(Math.min(1,fraction+.85*Number($('speed').value)/seconds)));
+  }
+  checkImages(images);
+  p=movingFrame(ctx,view,fraction,false,images);
+ }else{
+  if(!draw)return;
+  p=draw(ctx,fraction);
+ }
+ updateScale();
+ $('hour').textContent=time(p);$('date').textContent=day(p);$('elapsed').textContent=mmss(seconds*fraction);
+ $('track').style.setProperty('--progress',fraction*100+'%');$('seek').value=Math.round(fraction*10000);
+ $('seek').setAttribute('aria-valuetext',day(p)+' '+time(p));
+}
+let lastTime=0,animation=0;
+function setFollow(on){
+ follow=on;$('follow').setAttribute('aria-pressed',String(on));
+ $('follow').title=on?'Matikan kamera otomatis':'Ikuti posisi selama pemutaran';
+ if(on){
+  transition={from:{...view},start:performance.now()};tracking=true;queueMap();
+ }else{
+  tracking=false;transition=null;draw=null;queueMap();
+ }
+}
+$('follow').onclick=()=>setFollow(!follow);
+function showCameraPanel(open){
+ $('cameraPanel').hidden=!open;
+ $('tune').setAttribute('aria-expanded',String(open));
+}
+$('tune').onclick=()=>showCameraPanel($('cameraPanel').hidden);
+$('cameraClose').onclick=()=>{showCameraPanel(false);$('tune').focus()};
+document.addEventListener('pointerdown',e=>{
+ if(!$('cameraPanel').hidden&&!e.target.closest('#cameraPanel,#tune'))showCameraPanel(false);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('cameraPanel').hidden)$('cameraClose').click();
+});
+function displayCameraValues(){
+ $('rotationControl').hidden=!$('autoRotate').checked;
+ for(const [id,out] of [['followZoom','zoomValue'],['transitionSpeed','transitionValue'],['rotationSpeed','rotationValue']]){
+  const input=$(id),value=input.valueAsNumber;
+  const label=fmt.format(value)+'×';
+  $(out).textContent=label;input.setAttribute('aria-valuetext',label);
+  input.style.setProperty('--progress',100*(value-input.min)/(input.max-input.min)+'%');
+ }
+}
+let cameraUpdate=0;
+function updateCamera(event){
+ cameraPrefs.zoom=$('followZoom').valueAsNumber;
+ cameraPrefs.zoomRate=$('transitionSpeed').valueAsNumber;
+ cameraPrefs.rotationRate=$('rotationSpeed').valueAsNumber;
+ cameraPrefs.rotate=$('autoRotate').checked;
+ displayCameraValues();
+ if($('output').open){
+  preview(true);
+  return;
+ }
+ if(cameraUpdate)return;
+ cameraUpdate=requestAnimationFrame(()=>{
+  cameraUpdate=0;camera=planCamera(home);
+  if(!follow||!tracking)setFollow(true);
+  else{
+   const control=event?.target.id;
+   transition={from:{...view},start:performance.now(),
+    zoom:control!=='rotationSpeed'&&control!=='autoRotate',
+    rotation:control!=='transitionSpeed'&&control!=='followZoom'};
+   queueMap();
+  }
+ });
+}
+$('autoRotate').onchange=$('followZoom').oninput=$('transitionSpeed').oninput=$('rotationSpeed').oninput=updateCamera;
+$('resetCamera').onclick=()=>{
+ $('followZoom').value=$('transitionSpeed').value=$('rotationSpeed').value='1';
+ $('autoRotate').checked=false;
+ updateCamera();
+};
+displayCameraValues();
+function play(state){
+ playing=state;cancelAnimationFrame(animation);
+ $('play').innerHTML=icon(state?'pause':'play');
+ $('play').title=(state?'Jeda':'Putar')+' (Spasi)';$('play').setAttribute('aria-label',state?'Jeda':'Putar');
+ if(state){
+  if(fraction>=1)fraction=0;
+  if(follow&&!tracking){
+   if(fraction===0)tracking=true;
+   else setFollow(true);
+  }
+  lastTime=performance.now();animation=requestAnimationFrame(tick);
+ }else if(transition)queueMap();
+}
+function tick(now){
+ fraction=clamp(fraction+Math.max(0,now-lastTime)*Number($('speed').value)/(seconds*1000),0,1);
+ lastTime=now;frame();
+ if(fraction>=1)play(false);else animation=requestAnimationFrame(tick);
+}
+function seek(n){
+ fraction=clamp(n,0,1);lastTime=performance.now();
+ if(follow){tracking=true;transition=null}
+ frame();
+}
+$('play').onclick=()=>play(!playing);$('prev').onclick=()=>{play(false);seek(0)};$('next').onclick=()=>{play(false);seek(1)};
+$('seek').oninput=e=>seek(e.target.value/10000);
+function zoom(f,x=view.w/2,y=view.h/2){
+ if(follow)setFollow(false);
+ const old=view.scale;
+ view.scale=clamp(old*f,Math.min(512,old),256*2**18);
+ const dx=x-view.w/2,dy=y-view.h/2;
+ view.cx+=(dx*view.cos+dy*view.sin)*(1/old-1/view.scale);
+ view.cy+=(dy*view.cos-dx*view.sin)*(1/old-1/view.scale);queueMap();
+}
+$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6);
+$('fit').onclick=()=>{setFollow(false);fit()};
+$('layers').onclick=()=>{
+ satellite=!satellite;$('layerText').textContent=satellite?'Satelit':'Kisi';
+ $('layers').setAttribute('aria-label','Lapisan '+$('layerText').textContent+'. Ganti lapisan');
+ $('credit').hidden=!satellite;redraw();
+};
+map.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.0025),e.offsetX,e.offsetY)};
+const pointers=new Map();
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+map.onpointermove=e=>{
+ const a=pointers.get(e.pointerId);if(!a)return;
+ pointers.set(e.pointerId,e);
+ if(pointers.size===2){
+  const b=[...pointers.values()].find(t=>t!==e),dist=t=>Math.hypot(t.clientX-b.clientX,t.clientY-b.clientY);
+  zoom(clamp(dist(e)/Math.max(1,dist(a)),.8,1.25),(b.offsetX+e.offsetX)/2,(b.offsetY+e.offsetY)/2);
+ }else{
+  if(follow)setFollow(false);
+  const dx=e.clientX-a.clientX,dy=e.clientY-a.clientY;
+  view.cx-=(dx*view.cos+dy*view.sin)/view.scale;
+  view.cy=clamp(view.cy-(dy*view.cos-dx*view.sin)/view.scale,0,1);queueMap();
+ }
+};
+map.onlostpointercapture=map.onpointercancel=map.onpointerup=e=>pointers.delete(e.pointerId);
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Layar penuh tidak tersedia di peramban ini.')}};
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||e.target.matches('input,select,button,a')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();play(!playing)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')seek(fraction+(e.key==='ArrowLeft'?-1:1)/seconds);
+ if(e.key==='+'||e.key==='=')zoom(1.6);if(e.key==='-')zoom(1/1.6);
+});
+$('toggle').onclick=()=>{$('toggle').setAttribute('aria-expanded',$('side').classList.toggle('expanded'))};
+$('helpBtn').onclick=()=>{$('help').showModal();play(false)};
+document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+// Gunakan tanggal lokal setiap titik, termasuk saat zona waktu berubah.
+const yearRanges=new Map();
+function indexYears(){
+ yearRanges.clear();
+ for(const {day} of rows){
+  for(const key of ['',day.slice(0,4)]){
+   if(!yearRanges.has(key))yearRanges.set(key,{min:day,max:day,count:0});
+   const bounds=yearRanges.get(key);
+   if(day<bounds.min)bounds.min=day;
+   if(day>bounds.max)bounds.max=day;
+   bounds.count++;
+  }
+ }
+ $('year').replaceChildren(new Option('Semua tahun',''));
+ for(const year of [...yearRanges.keys()].filter(Boolean).sort().reverse()){
+  const single=yearRanges.get(year).count<2;
+  const option=new Option(single?year+' (1 titik)':year,year);
+  option.disabled=single;
+  $('year').add(option);
+ }
+}
+function selectYear(year){
+ $('year').value=year;
+ const {min,max}=yearRanges.get(year);
+ for(const el of [$('from'),$('to')]){el.min=min;el.max=max}
+ $('from').value=min;$('to').value=max;
+ applyRange();
+}
+function applyRange(){
+ const start=$('from').value,end=$('to').value;
+ const invalid=!start||!end||start>end||!$('from').validity.valid||!$('to').validity.valid;
+ const selection=invalid?[]:rows.filter(p=>p.day>=start&&p.day<=end);
+ const error=invalid?'Periksa urutan dan batas tanggal yang dipilih.':selection.length<2?'Rentang ini memuat kurang dari dua titik. Pilih rentang lain.':'';
+ $('rangeError').hidden=!error;$('rangeError').textContent=error;
+ if(error)return;
+ play(false);fraction=0;route=makeRoute(selection,+$('gap').value);summary();fit();
+ $('side').classList.remove('expanded');$('toggle').setAttribute('aria-expanded','false');
+}
+$('year').onchange=()=>selectYear($('year').value);
+$('apply').onclick=applyRange;$('reset').onclick=()=>selectYear('');
+let worker;
+function loadFile(file){
+ if(!file||$('output').open)return;
+ if(!/\.json$/i.test(file.name))return toast('Pilih file Timeline berformat .json');
+ play(false);worker?.terminate();toast('Membaca '+file.name+'…',0);
+ const url=URL.createObjectURL(new Blob(['('+parser.toString()+')()'],{type:'text/javascript'}));
+ worker=new Worker(url);URL.revokeObjectURL(url);
+ $('exportBtn').disabled=true;
+ const finish=()=>{worker.terminate();worker=null;$('exportBtn').disabled=false};
+ worker.onerror=()=>{finish();toast('File tidak dapat dibaca. Periksa format dan ukuran file.')};
+ worker.onmessage=({data})=>{
+  finish();if(data.error)return toast(data.error);
+  rows=data.points;isDemo=false;
+  // Mulai file baru dari tampilan seluruh rute dengan kamera otomatis siap diputar.
+  follow=true;tracking=false;transition=null;
+  $('follow').setAttribute('aria-pressed','true');$('follow').title='Matikan kamera otomatis';
+  $('source').textContent=data.source+' · '+(file.size/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB';
+  $('name').textContent=file.name;$('name').title=file.name;
+  $('upload').hidden=true;$('loaded').hidden=false;$('filters').hidden=false;$('gap').value=30;
+  indexYears();selectYear('');$('notice').hidden=true;
+ };
+ worker.postMessage(file);
+}
+$('replace').onclick=$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+document.addEventListener('dragover',e=>{e.preventDefault();if(!$('output').open)$('veil').hidden=false});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('veil').hidden=true});
+document.addEventListener('drop',e=>{e.preventDefault();$('veil').hidden=true;loadFile(e.dataTransfer.files[0])});
+
+// Video potret. Waktu dan jarak diambil dari titik yang sedang diputar.
+function caption(g,v,p,f,hasMap){
+ const u=v.w/480,h=v.h/u;
+ g.save();g.scale(u,u);
+ const fade=g.createLinearGradient(0,0,0,h);
+ fade.addColorStop(0,'#091111ed');fade.addColorStop(.25,'#09111100');fade.addColorStop(.72,'#09111100');fade.addColorStop(1,'#091111fa');
+ g.fillStyle=fade;g.fillRect(0,0,480,h);
+ g.textAlign='left';g.fillStyle=green;g.font='600 17px "Segoe UI", sans-serif';
+ g.fillText(isDemo?'Jejak  /  Contoh perjalanan':'Jejak',28,53);
+ g.fillStyle='#fff';g.font='500 32px "Segoe UI",sans-serif';g.fillText(day(p),28,100);
+ g.font='500 18px "Segoe UI",sans-serif';g.textAlign='right';g.fillText(time(p),452,98);
+ g.textAlign='left';g.font='500 28px "Segoe UI",sans-serif';g.fillText(km(p.d),28,h-107);
+ g.font='15px "Segoe UI",sans-serif';g.textAlign='right';g.fillText(p.gap?'Data terputus':'Jarak terekam',452,h-108);
+ g.fillStyle='#ffffff50';g.fillRect(28,h-84,424,4);g.fillStyle=green;g.fillRect(28,h-84,f*424,4);
+ if(hasMap){
+  g.fillStyle='white';g.textAlign='center';g.font='11px "Segoe UI",sans-serif';
+  g.fillText('EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH',240,h-42);
+  g.fillText('(Contains modified Copernicus Sentinel data 2016) · CC BY 4.0',240,h-26);
+ }
+ g.restore();
+}
+// Satu trek AVC tanpa audio. Susun kotak ISO BMFF dengan satu chunk, tanpa B-frame.
+function mp4(samples,config,width,height,fps){
+ const bytes=(...v)=>Uint8Array.of(...v),str=s=>new TextEncoder().encode(s);
+ const u16=v=>bytes(v>>8,v),u32=v=>bytes(v>>>24,v>>>16,v>>>8,v),zero=n=>new Uint8Array(n);
+ function concat(...parts){
+  const out=new Uint8Array(parts.reduce((n,a)=>n+a.length,0));let i=0;
+  for(const a of parts){out.set(a,i);i+=a.length}return out;
+ }
+ function box(type,...parts){const body=concat(...parts);return concat(u32(body.length+8),str(type),body)}
+ const full=(type,flags,...parts)=>box(type,u32(flags),...parts);
+ const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+ const matrix=concat(u32(65536),zero(12),u32(65536),zero(12),u32(0x40000000));
+ const n=samples.length,duration=n*1000,scale=fps*1000;
+ const mvhd=full('mvhd',0,zero(8),u32(scale),u32(duration),u32(65536),u16(256),zero(10),matrix,zero(24),u32(2));
+ const tkhd=full('tkhd',7,zero(8),u32(1),zero(4),u32(duration),zero(16),matrix,u32(width*65536),u32(height*65536));
+ const mdhd=full('mdhd',0,zero(8),u32(scale),u32(duration),u16(0x55c4),zero(2));
+ const hdlr=full('hdlr',0,zero(4),str('vide'),zero(12),str('VideoHandler\0'));
+ const vmhd=full('vmhd',1,zero(8)),dinf=box('dinf',full('dref',0,u32(1),full('url ',1)));
+ const avc1=box('avc1',zero(6),u16(1),zero(16),u16(width),u16(height),u32(72*65536),u32(72*65536),zero(4),u16(1),zero(32),u16(24),u16(65535),box('avcC',config));
+ const keys=samples.flatMap((a,i)=>a.key?[u32(i+1)]:[]);
+ const stbl=box('stbl',full('stsd',0,u32(1),avc1),full('stts',0,u32(1),u32(n),u32(1000)),
+  full('stss',0,u32(keys.length),...keys),full('stsc',0,u32(1),u32(1),u32(n),u32(1)),
+  full('stsz',0,u32(0),u32(n),...samples.map(a=>u32(a.data.length))),full('stco',0,u32(1),u32(ftyp.length+8)));
+ const moov=box('moov',mvhd,box('trak',tkhd,box('mdia',mdhd,hdlr,box('minf',vmhd,dinf,stbl))));
+ const size=samples.reduce((n,a)=>n+a.data.length,8);
+ return new Blob([ftyp,u32(size),str('mdat'),...samples.map(a=>a.data),moov],{type:'video/mp4'});
+}
+const movie=$('movie'),mg=movie.getContext('2d',{alpha:false}),fps=30;
+let job=0,downloadUrl=null,renderer=null;
+function statusText(msg,error=false){$('status').textContent=msg;$('status').className=error?'error':'small'}
+function dispose(){
+ job++;busy=false;renderer=null;
+ if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null}
+ $('save').hidden=true;$('encode').hidden=false;$('settings').hidden=false;$('progress').hidden=true;
+ $('cameraControls').disabled=$('movieFollow').disabled=$('duration').disabled=$('resolution').disabled=false;
+}
+// Pilih satu tingkat detail untuk semua bingkai agar citra tidak berubah mendadak.
+// Muat hanya ubin yang terlihat sepanjang gerakan kamera, dengan batas memori.
+async function prepareMovie(id,secs){
+ const initial=fitView(movie.width,movie.height,true),path=planCamera(initial);
+ if(!satellite)return (g,f)=>movingFrame(g,{...path(f),gridScale:initial.scale},f,true,[]);
+ const count=secs*fps;
+ const frames=Array.from({length:count},(_,i)=>path(i/(count-1)));
+ const root=level(initial),preferred=clamp(root+1,0,14);
+ for(let z=preferred;z>=Math.max(0,root-2);z--){
+  const requests=new Map();
+  for(const v of frames){
+   tiles(v,z,(l,x,y)=>{requests.set(l+'/'+y+'/'+x,[l,x,y])});
+   if(requests.size>144)break;
+  }
+  if(requests.size>144)continue;
+  const entries=[...requests.entries()],ready=new Map();
+  let next=0,failed=false;
+  async function load(){
+   while(id===job&&next<entries.length&&!failed){
+    const [key,args]=entries[next++],item=tile(...args);
+    await item.ready;
+    if(id!==job)return;
+    if(!item.ok){failed=true;return}
+    ready.set(key,item);
+    $('progress').value=ready.size/entries.length;
+    statusText('Menyiapkan citra satelit · '+ready.size+' / '+entries.length);
+   }
+  }
+  await Promise.all(Array.from({length:6},load));
+  if(id!==job)return null;
+  if(failed)continue;
+  return (g,f)=>{
+   const v=frames[Math.round(f*(count-1))];
+   const images=tiles(v,z,(l,x,y)=>ready.get(l+'/'+y+'/'+x));
+   return movingFrame(g,v,f,true,images);
+  };
+ }
+ throw Error('Citra untuk perjalanan belum lengkap. Coba lagi atau gunakan mode kisi.');
+}
+async function preview(adjusting=false){
+ dispose();const id=job;
+ $('encode').disabled=true;$('cancel').textContent='Batal';
+ const auto=$('movieFollow').checked;
+ $('movieDock').hidden=!auto;
+ // Di kedua ujung rute, tampilkan contoh zoom dari pertengahan perjalanan.
+ const sample=auto&&(fraction===0||fraction===1) ? .5 : fraction;
+ if(adjusting&&satellite){
+  statusText('Memperbarui pratinjau…');
+  await wait(160);
+  if(id!==job)return;
+ }
+ movie.width=+$('resolution').value;movie.height=movie.width*16/9;
+ const initial=fitView(movie.width,movie.height,true);
+ const v=auto?planCamera(initial)(sample):initial;
+ v.gridScale=initial.scale;
+ const images=satellite?tiles(v):[];
+ statusText('Menyiapkan peta…');
+ movingFrame(mg,v,sample,true,[]);
+ await Promise.all(images.map(o=>o.item.ready));
+ if(id!==job)return;
+ renderer=scene(v,1,true,images);renderer(mg,sample);
+ if(images.some(o=>!o.item.ok)){
+  statusText('Citra belum lengkap. Tutup dan coba lagi atau ganti ke mode kisi.',true);return;
+ }
+ statusText((sample!==fraction?'Pratinjau tengah rute · ':'')+'Potret 9:16 · 30 fps · Tanpa suara');
+ $('encode').disabled=false;
+}
+$('exportBtn').onclick=()=>{
+ play(false);showCameraPanel(false);$('movieDock').append($('cameraControls'));
+ $('output').showModal();$('exportText').textContent=$('name').textContent+' · '+$('period').textContent;
+ $('movieFollow').checked=follow;
+ preview();
+};
+$('resolution').onchange=$('movieFollow').onchange=()=>preview();
+$('duration').onchange=()=>{if(!$('encode').disabled)statusText('Potret 9:16 · '+$('duration').value+' detik · 30 fps · Tanpa suara')};
+$('output').onclose=()=>{
+ dispose();$('cameraDock').append($('cameraControls'));camera=planCamera(home);
+ if(tracking)transition={from:{...view},start:performance.now()};
+ queueMap();
+};
+$('cancel').onclick=()=>$('output').close();
+function progress(n){$('progress').value=n;statusText('Membuat video · '+Math.round(n*100)+'%')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function webEncode(id,secs,bitrate){
+ if(!window.VideoEncoder||!window.VideoFrame)return null;
+ const w=movie.width,h=movie.height,opts={codec:w===720?'avc1.42001f':'avc1.420028',width:w,height:h,bitrate,framerate:fps,latencyMode:'realtime',avc:{format:'avc'}};
+ if(!(await VideoEncoder.isConfigSupported(opts)).supported)return null;
+ let config,problem;
+ const samples=[],encoder=new VideoEncoder({
+  output(chunk,meta){
+   if(meta.decoderConfig?.description)config=new Uint8Array(meta.decoderConfig.description);
+   const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);samples.push({data,key:chunk.type==='key'});
+  },error(e){problem=e}
+ });
+ try{
+  encoder.configure(opts);
+  const count=secs*fps;
+  for(let i=0;i<count;i++){
+   while(encoder.encodeQueueSize>5&&!problem&&id===job)await wait(5);
+   if(id!==job)return null;
+   if(problem)throw problem;
+   renderer(mg,i/(count-1));
+   const frame=new VideoFrame(movie,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});
+   try{encoder.encode(frame,{keyFrame:i%(fps*2)===0})}finally{frame.close()}
+   if(i%6===0){progress(i/count);await wait(0)}
+  }
+  await encoder.flush();
+  if(problem||!config||samples.length!==count)throw Error('Encoder tidak menghasilkan seluruh bingkai.');
+  return mp4(samples,config,w,h,fps);
+ }finally{if(encoder.state!=='closed')encoder.close()}
+}
+async function record(id,secs,bitrate){
+ const mime=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1.420028','video/mp4'].find(t=>window.MediaRecorder?.isTypeSupported(t));
+ if(!mime||!movie.captureStream)throw Error('MP4 belum didukung. Buka HTML ini di Chrome atau Edge terbaru.');
+ renderer(mg,0);
+ const stream=movie.captureStream(fps),parts=[];
+ try{
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitrate});
+  let failed=false;
+  const done=new Promise(resolve=>{recorder.onstop=resolve;recorder.onerror=()=>{failed=true;resolve()}});
+  recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  recorder.start(1000);const start=performance.now();
+  while(id===job&&!failed){
+   const n=clamp((performance.now()-start)/(secs*1000),0,1);
+   renderer(mg,n);progress(n);statusText('Merekam '+Math.round(100*n)+'% · Biarkan tab terbuka');
+   if(n>=1)break;await wait(1000/fps);
+  }
+  if(recorder.state!=='inactive')recorder.stop();
+  await done;
+  if(failed||!parts.length)throw Error('Perekaman MP4 gagal. Coba resolusi 720 × 1280.');
+  return new Blob(parts,{type:'video/mp4'});
+ }finally{stream.getTracks().forEach(t=>t.stop())}
+}
+$('encode').onclick=async()=>{
+ if(!renderer||busy)return;
+ const id=job,secs=+$('duration').value,bitrate=movie.width===720?5e6:9e6;
+ busy=true;$('progress').hidden=false;$('cameraControls').disabled=$('movieFollow').disabled=$('encode').disabled=$('resolution').disabled=$('duration').disabled=true;progress(0);
+ try{
+  if($('movieFollow').checked){
+   const motion=await prepareMovie(id,secs);
+   if(id!==job)return;
+   renderer=motion;progress(0);
+  }
+  let blob;
+  try{blob=await webEncode(id,secs,bitrate)}catch(e){console.warn('WebCodecs',e)}
+  if(id!==job)return;
+  if(!blob)blob=await record(id,secs,bitrate);
+  if(id!==job)return;
+  const header=new Uint8Array(await blob.slice(4,8).arrayBuffer());
+  if(id!==job)return;
+  if(String.fromCharCode(...header)!=='ftyp')throw Error('Format video tidak sesuai MP4.');
+  downloadUrl=URL.createObjectURL(blob);$('save').href=downloadUrl;
+  $('save').download='Jejak-'+local(route.points[0]).toISOString().slice(0,10)+'-'+movie.width+'p.mp4';
+  $('save').hidden=false;$('encode').hidden=true;$('settings').hidden=true;$('cancel').textContent='Tutup';
+  statusText('Video siap · '+(blob.size/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB');
+ }catch(e){if(id===job)statusText(e.message||'Gagal membuat video. Coba resolusi yang lebih rendah.',true)}
+ finally{
+  if(id===job){busy=false;$('cameraControls').disabled=$('movieFollow').disabled=$('encode').disabled=$('resolution').disabled=$('duration').disabled=false;$('progress').hidden=true}
+ }
+};
+summary();fit();new ResizeObserver(fit).observe(map);
+</script>
+</body>
+</html>
